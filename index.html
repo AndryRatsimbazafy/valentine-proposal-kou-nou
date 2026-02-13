@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Valentine? 💛</title>
+  <style>
+    /* =====================================================
+       RESET & BASE
+    ===================================================== */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --yellow:     #FFE600;
+      --yellow-mid: #FFD000;
+      --yellow-deep:#FFC200;
+      --yellow-pale: #FFF8C0;
+      --yellow-glow: rgba(255,230,0,0.55);
+      --white:      #FFFFFF;
+      --off-white:  #FFFDF0;
+      --text:       #7a6000;
+      --text-light: #b89a00;
+      --gold:       #e6a800;
+    }
+
+    html, body { width:100%; height:100%; overflow:hidden; font-family:'Georgia',serif; }
+
+    body {
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh; position:relative;
+      animation: bgShift 9s ease-in-out infinite;
+    }
+
+    @keyframes bgShift {
+      0%   { background:linear-gradient(160deg,#fff9c4 0%,#fffde0 50%,#fff3a0 100%); }
+      33%  { background:linear-gradient(160deg,#fffde0 0%,#fff3a0 50%,#fff9c4 100%); }
+      66%  { background:linear-gradient(160deg,#fff3a0 0%,#fff9c4 50%,#fffde0 100%); }
+      100% { background:linear-gradient(160deg,#fff9c4 0%,#fffde0 50%,#fff3a0 100%); }
+    }
+
+    /* =====================================================
+       FLOATING STARS/HEARTS CANVAS
+    ===================================================== */
+    #hcanvas {
+      position:fixed; inset:0; width:100%; height:100%;
+      pointer-events:none; z-index:0;
+    }
+
+    /* =====================================================
+       MAIN SCENE
+    ===================================================== */
+    #scene {
+      position:relative; z-index:10;
+      display:flex; flex-direction:column; align-items:center; text-align:center;
+      padding:10px 24px 28px; max-width:520px; width:96%;
+    }
+
+    /* =====================================================
+       GIF — before
+    ===================================================== */
+    .bear-gif {
+      width: clamp(180px, 45vw, 260px);
+      height: auto;
+      display:block;
+      margin: 0 auto 4px;
+      filter: drop-shadow(0 8px 28px rgba(255,210,0,0.5));
+      animation: gifFloat 3.5s ease-in-out infinite;
+    }
+
+    @keyframes gifFloat {
+      0%,100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-10px) scale(1.02); }
+    }
+
+    /* =====================================================
+       TEXT
+    ===================================================== */
+    .q-label {
+      font-size:clamp(13px,3vw,16px);
+      color: var(--gold);
+      letter-spacing:3px; text-transform:uppercase;
+      font-style:italic; margin-bottom:6px;
+    }
+    .q-title {
+      font-size:clamp(38px,10vw,62px); color:var(--text);
+      font-weight:700; line-height:1.15; margin-bottom:8px;
+      text-shadow:0 3px 22px rgba(255,210,0,.45), 0 1px 0 rgba(255,255,255,.9);
+    }
+    .q-heart {
+      display:inline-block;
+      animation:hpulse 1.3s ease-in-out infinite;
+    }
+    @keyframes hpulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.38)} }
+
+    .q-sub {
+      font-size:clamp(16px,4vw,20px); color:var(--text-light);
+      font-style:italic; margin-bottom:38px;
+    }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+    .btns { display:flex; gap:18px; justify-content:center; align-items:center; }
+
+    .btn-yes {
+      position:relative;
+      background:linear-gradient(135deg,#FFE600,#FFD000,#FFC200);
+      color:#7a6000; border:none; border-radius:50px;
+      padding:17px 44px; font-size:clamp(16px,4vw,21px); font-weight:800;
+      cursor:pointer; letter-spacing:.4px; overflow:hidden;
+      box-shadow:0 6px 24px rgba(255,210,0,.55),
+                 0 0 0 3px rgba(255,255,255,.8),
+                 0 0 0 5px rgba(255,220,0,.3);
+      transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease;
+      animation:yesPulse 2s ease-in-out infinite;
+    }
+    .btn-yes::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.4) 0%,transparent 55%);
+      border-radius:50px; pointer-events:none;
+    }
+    @keyframes yesPulse {
+      0%,100% { box-shadow:0 6px 24px rgba(255,210,0,.55),0 0 0 3px rgba(255,255,255,.8); }
+      50%      { box-shadow:0 8px 36px rgba(255,210,0,.8),0 0 0 6px rgba(255,255,255,.6),0 0 40px rgba(255,230,0,.6); }
+    }
+    .btn-yes:hover {
+      transform:scale(1.12) translateY(-2px);
+      box-shadow:0 12px 40px rgba(255,210,0,.7),0 0 0 5px rgba(255,255,255,.9),0 0 52px rgba(255,230,0,.6);
+      animation:none;
+    }
+    .btn-yes:active { transform:scale(0.96); }
+
+    /* No button */
+    .btn-no {
+      position:fixed;
+      background:linear-gradient(135deg,#fff9c4,#fffde0);
+      color:var(--text-light); border:2px solid rgba(255,210,0,.6);
+      border-radius:50px; padding:14px 34px;
+      font-size:clamp(14px,3.5vw,18px); font-weight:600;
+      cursor:default; white-space:nowrap; user-select:none; z-index:100;
+      box-shadow:0 4px 14px rgba(255,210,0,.25);
+      transition:left .32s cubic-bezier(.22,.61,.36,1),
+                 top  .32s cubic-bezier(.22,.61,.36,1),
+                 transform .22s ease;
+    }
+
+    /* =====================================================
+       THANK YOU SCREEN
+    ===================================================== */
+    #ty-screen {
+      display:none; position:fixed; inset:0; z-index:200;
+      flex-direction:column; align-items:center; justify-content:center;
+      padding:28px 20px; text-align:center;
+      animation:bgShift 9s ease-in-out infinite;
+    }
+    #ty-screen.show { display:flex; }
+
+    /* GIF — after */
+    .kiss-gif {
+      width: clamp(160px, 42vw, 240px);
+      height: auto;
+      display:block;
+      margin: 0 auto 10px;
+      filter: drop-shadow(0 8px 32px rgba(255,220,0,.55));
+      opacity:0;
+      transform: scale(0.7);
+      transition: opacity .6s ease .1s, transform .6s cubic-bezier(.34,1.56,.64,1) .1s;
+    }
+    .kiss-gif.vis { opacity:1; transform:scale(1); }
+    .kiss-gif.float { animation: gifFloat 3s ease-in-out infinite; }
+
+    /* ty text */
+    .ty-hearts {
+      font-size:28px; letter-spacing:8px; margin-bottom:14px;
+      opacity:0; transition:opacity .7s ease .7s;
+    }
+    .ty-hearts.vis { opacity:1; }
+
+    .ty-title {
+      font-size:clamp(22px,5.5vw,38px); color:var(--text);
+      font-weight:700; line-height:1.55; max-width:560px;
+      text-shadow:0 2px 20px rgba(255,210,0,.5), 0 1px 0 rgba(255,255,255,.7);
+      opacity:0; transform:translateY(24px);
+      transition:opacity .8s ease .9s, transform .8s ease .9s;
+    }
+    .ty-title.vis { opacity:1; transform:translateY(0); }
+
+    .ty-sub {
+      margin-top:14px; font-size:clamp(15px,3.5vw,18px);
+      color:var(--gold); font-style:italic;
+      opacity:0; transform:translateY(14px);
+      transition:opacity .8s ease 1.5s, transform .8s ease 1.5s;
+    }
+    .ty-sub.vis { opacity:1; transform:translateY(0); }
+
+    /* =====================================================
+       CLICK PARTICLES
+    ===================================================== */
+    .cpart {
+      position:fixed; pointer-events:none; z-index:9999; user-select:none;
+      animation:cfly .9s ease-out forwards;
+    }
+    @keyframes cfly {
+      0%   { opacity:1; transform:translate(0,0) scale(1) rotate(0deg); }
+      100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.3) rotate(var(--dr)); }
+    }
+
+    /* explosion canvas */
+    #ecanvas { position:fixed; inset:0; pointer-events:none; z-index:190; }
+  </style>
+</head>
+<body>
+
+<canvas id="hcanvas"></canvas>
+<canvas id="ecanvas"></canvas>
+
+<!-- ============================================================
+     MAIN SCENE
+============================================================ -->
+<div id="scene">
+
+  <img
+    class="bear-gif"
+    src="https://www.icegif.com/wp-content/uploads/valentines-day-icegif-27.gif"
+    alt="cute love bear"
+  />
+
+  <p class="q-label">une petite question pour toi 🌟</p>
+  <h1 class="q-title">Will you be my<br>Valentine? <span class="q-heart">💛</span></h1>
+  <p class="q-sub">(the bear is rooting for you to say yes 🌼)</p>
+
+  <div class="btns">
+    <button class="btn-yes" id="btn-yes" onclick="onYes(event)">💛 Yes!</button>
+  </div>
+
+</div>
+
+<!-- No button roams free -->
+<button class="btn-no" id="btn-no">🥺 No</button>
+
+<!-- ============================================================
+     THANK YOU SCREEN
+============================================================ -->
+<div id="ty-screen">
+
+  <img
+    class="kiss-gif"
+    id="kiss-gif"
+    src="https://img.freepik.com/premium-vector/cute-rabbit-couple-love-happy-valentine-s-day-cartoon-character-illustration_513640-1555.jpg"
+    alt="bear kiss"
+  />
+
+  <div class="ty-hearts" id="ty-hearts">💛 🌟 💛 🌟 💛</div>
+
+  <h2 class="ty-title" id="ty-title">
+    Thank you for being my Valentine this year Kouuuuu<br>
+    and for all the years to come.<br>
+    Nouuu loves you so much beeeee 💛
+  </h2>
+
+  <p class="ty-sub" id="ty-sub">Forever and always, just you and me 🌼✨</p>
+
+</div>
+
+<script>
+/* ================================================================
+   FLOATING STARS & HEARTS BACKGROUND (canvas)
+================================================================ */
+(function(){
+  const cv = document.getElementById('hcanvas');
+  const cx = cv.getContext('2d');
+  let W, H;
+  const SHAPES = [];
+  const N = 38;
+
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  /* Heart path */
+  function hpath(c,x,y,s){
+    c.save(); c.translate(x,y);
+    c.beginPath();
+    c.moveTo(0,-s*.3);
+    c.bezierCurveTo( s*.6,-s*1.1, s*1.4, s*.1, 0, s);
+    c.bezierCurveTo(-s*1.4, s*.1,-s*.6,-s*1.1, 0,-s*.3);
+    c.closePath(); c.restore();
+  }
+
+  /* Star path (5-pointed) */
+  function spath(c,x,y,r){
+    c.save(); c.translate(x,y);
+    c.beginPath();
+    for(let i=0;i<5;i++){
+      const a=(i*4*Math.PI/5)-Math.PI/2;
+      const ai=(i*4*Math.PI/5+2*Math.PI/5)-Math.PI/2;
+      if(i===0) c.moveTo(Math.cos(a)*r, Math.sin(a)*r);
+      else c.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+      c.lineTo(Math.cos(ai)*(r*.42), Math.sin(ai)*(r*.42));
+    }
+    c.closePath(); c.restore();
+  }
+
+  function mkShape(rY){
+    const s = 6+Math.random()*15;
+    const isStar = Math.random() > 0.45;
+    return {
+      x: Math.random()*window.innerWidth,
+      y: rY ? Math.random()*window.innerHeight : window.innerHeight+s*3,
+      s, sp:.3+Math.random()*.7,
+      dr:(Math.random()-.5)*.4,
+      rot:Math.random()*Math.PI*2,
+      rs:(Math.random()-.5)*.012,
+      al:.12+Math.random()*.22,
+      isStar,
+      /* yellow palette */
+      col: Math.random()>.4
+        ? `rgba(255,220,0,`
+        : `rgba(255,255,255,`
+    };
+  }
+
+  for(let i=0;i<N;i++) SHAPES.push(mkShape(true));
+
+  (function loop(){
+    cx.clearRect(0,0,W,H);
+    for(let i=0;i<SHAPES.length;i++){
+      const h=SHAPES[i];
+      h.y-=h.sp; h.x+=h.dr; h.rot+=h.rs;
+      cx.save(); cx.translate(h.x,h.y); cx.rotate(h.rot);
+      if(h.isStar){ spath(cx,0,0,h.s); }
+      else         { hpath(cx,0,0,h.s); }
+      cx.fillStyle=h.col+h.al+')'; cx.fill(); cx.restore();
+      if(h.y<-h.s*3) SHAPES[i]=mkShape(false);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+
+/* ================================================================
+   NO BUTTON — FLEE
+================================================================ */
+(function(){
+  const btn=document.getElementById('btn-no');
+
+  function place(){
+    btn.style.left=(window.innerWidth/2+72)+'px';
+    btn.style.top=(window.innerHeight/2+80)+'px';
+  }
+  place(); window.addEventListener('resize',place);
+
+  function flee(mx,my){
+    const bw=btn.offsetWidth, bh=btn.offsetHeight;
+    const bx=parseFloat(btn.style.left)+bw/2;
+    const by=parseFloat(btn.style.top)+bh/2;
+    let dx=bx-mx, dy=by-my;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>200) return;
+    const f=Math.max(95,220-dist);
+    dx=(dx/Math.max(dist,1))*f+(Math.random()-.5)*60;
+    dy=(dy/Math.max(dist,1))*f+(Math.random()-.5)*60;
+    const p=10;
+    btn.style.left=Math.min(Math.max(p,parseFloat(btn.style.left)+dx),window.innerWidth-bw-p)+'px';
+    btn.style.top=Math.min(Math.max(p,parseFloat(btn.style.top)+dy),window.innerHeight-bh-p)+'px';
+    const t=(Math.random()-.5)*22, sc=.87+Math.random()*.1;
+    btn.style.transform=`scale(${sc}) rotate(${t}deg)`;
+    setTimeout(()=>{ btn.style.transform='scale(1) rotate(0deg)'; },280);
+  }
+
+  document.addEventListener('mousemove',e=>flee(e.clientX,e.clientY));
+  btn.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    flee(e.touches[0].clientX, e.touches[0].clientY);
+  },{passive:false});
+  btn.addEventListener('click',e=>e.preventDefault());
+  btn.addEventListener('touchend',e=>e.preventDefault());
+})();
+
+
+/* ================================================================
+   YES BUTTON
+================================================================ */
+function onYes(e){
+  spawnParticles(e.clientX, e.clientY);
+  explode();
+
+  const sc=document.getElementById('scene');
+  const nb=document.getElementById('btn-no');
+  sc.style.transition='opacity .6s ease, transform .6s ease';
+  sc.style.opacity='0'; sc.style.transform='scale(.82)';
+  nb.style.transition='opacity .4s ease'; nb.style.opacity='0';
+
+  setTimeout(()=>{
+    sc.style.display='none';
+    nb.style.display='none';
+    showTY();
+  },600);
+}
+
+function showTY(){
+  document.getElementById('ty-screen').classList.add('show');
+
+  const gif=document.getElementById('kiss-gif');
+  setTimeout(()=>{
+    gif.classList.add('vis');
+    setTimeout(()=>gif.classList.add('float'),700);
+  },80);
+
+  setTimeout(()=>document.getElementById('ty-hearts').classList.add('vis'),700);
+  setTimeout(()=>document.getElementById('ty-title').classList.add('vis'),900);
+  setTimeout(()=>document.getElementById('ty-sub').classList.add('vis'),1500);
+
+  startRain();
+}
+
+
+/* ================================================================
+   CLICK PARTICLES  — yellow palette
+================================================================ */
+function spawnParticles(ox,oy){
+  const ems=['💛','⭐','✨','🌟','💫','🌼','🌻','💝'];
+  for(let i=0;i<16;i++){
+    const el=document.createElement('div');
+    el.className='cpart';
+    el.textContent=ems[Math.floor(Math.random()*ems.length)];
+    el.style.left=ox+'px'; el.style.top=oy+'px';
+    const a=(Math.PI*2/16)*i+Math.random()*.4, d=65+Math.random()*110;
+    el.style.setProperty('--dx',Math.cos(a)*d+'px');
+    el.style.setProperty('--dy',Math.sin(a)*d-72+'px');
+    el.style.setProperty('--dr',(Math.random()*360)+'deg');
+    el.style.fontSize=(14+Math.random()*18)+'px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),950);
+  }
+}
+
+
+/* ================================================================
+   CANVAS EXPLOSION — yellow hearts & stars
+================================================================ */
+function explode(){
+  const cv=document.getElementById('ecanvas');
+  const ctx=cv.getContext('2d');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const ps=[], ox=cv.width/2, oy=cv.height/2;
+
+  for(let i=0;i<75;i++){
+    const a=Math.random()*Math.PI*2, sp=2+Math.random()*9;
+    ps.push({
+      x:ox, y:oy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-3,
+      s:5+Math.random()*14, al:1,
+      isStar: Math.random()>.5,
+      col: Math.random()>.4 ? 'rgba(255,220,0,' : 'rgba(255,255,180,'
+    });
+  }
+
+  function hpath(c,x,y,s){
+    c.save(); c.translate(x,y);
+    c.beginPath();
+    c.moveTo(0,-s*.3);
+    c.bezierCurveTo(s*.6,-s*1.1,s*1.4,s*.1,0,s);
+    c.bezierCurveTo(-s*1.4,s*.1,-s*.6,-s*1.1,0,-s*.3);
+    c.closePath(); c.restore();
+  }
+  function spath(c,x,y,r){
+    c.save(); c.translate(x,y);
+    c.beginPath();
+    for(let i=0;i<5;i++){
+      const a=(i*4*Math.PI/5)-Math.PI/2;
+      const ai=(i*4*Math.PI/5+2*Math.PI/5)-Math.PI/2;
+      if(i===0) c.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+      else c.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+      c.lineTo(Math.cos(ai)*(r*.42),Math.sin(ai)*(r*.42));
+    }
+    c.closePath(); c.restore();
+  }
+
+  let f=0;
+  (function draw(){
+    if(f>65){ ctx.clearRect(0,0,cv.width,cv.height); return; }
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of ps){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.2; p.al-=.016;
+      if(p.al<=0) continue;
+      ctx.save(); ctx.translate(p.x,p.y);
+      if(p.isStar){ spath(ctx,0,0,p.s); }
+      else         { hpath(ctx,0,0,p.s); }
+      ctx.fillStyle=p.col+p.al+')'; ctx.fill(); ctx.restore();
+    }
+    f++; requestAnimationFrame(draw);
+  })();
+}
+
+
+/* ================================================================
+   STAR & HEART RAIN — thank-you screen
+================================================================ */
+function startRain(){
+  if(!document._rk){
+    const s=document.createElement('style');
+    s.textContent='@keyframes rainFall{0%{transform:translateY(-40px) rotate(0deg);opacity:1}100%{transform:translateY(108vh) rotate(40deg);opacity:0}}';
+    document.head.appendChild(s);
+    document._rk=true;
+  }
+  const iv=setInterval(()=>{
+    const el=document.createElement('div');
+    const picks=['💛','⭐','✨','🌟','💫'];
+    el.textContent=picks[Math.floor(Math.random()*picks.length)];
+    el.style.cssText=`
+      position:fixed; pointer-events:none; z-index:201; user-select:none;
+      font-size:${16+Math.random()*22}px;
+      left:${Math.random()*100}vw; top:-30px;
+      opacity:${.6+Math.random()*.4};
+      animation:rainFall ${3+Math.random()*3}s ${Math.random()*.4}s ease-in forwards;
+    `;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),6600);
+  },260);
+  setTimeout(()=>clearInterval(iv),7000);
+}
+
+
+/* ================================================================
+   CHIME — brighter notes for the yellow vibe
+================================================================ */
+document.getElementById('btn-yes').addEventListener('click',()=>{
+  try {
+    const A=window.AudioContext||window.webkitAudioContext;
+    if(!A) return;
+    const ac=new A();
+    /* Slightly higher, cheerier chord: E5 G#5 B5 E6 */
+    [659.25, 830.61, 987.77, 1318.51].forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.type='sine'; o.frequency.value=f;
+      const t=ac.currentTime+i*.13;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.18,t+.04);
+      g.gain.linearRampToValueAtTime(0,t+.38);
+      o.start(t); o.stop(t+.42);
+    });
+  } catch(_){}
+},{once:true});
+</script>
+</body>
+</html>
